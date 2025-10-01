@@ -6,75 +6,373 @@
   <title>Pitch Deck – Tata UMKM</title>
   <meta name="description" content="Pitch Deck Tata UMKM untuk Diplomat Success Challenge Season 16" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root { color-scheme: light; }
-    html, body { height: 100%; }
+    html, body { height: 100%; overflow: hidden; }
     body { font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial; }
-    .snap-container { scroll-behavior: smooth; }
     .hero-grid { background: radial-gradient(1200px 600px at 20% 20%, rgba(16,185,129,0.15), transparent), radial-gradient(900px 500px at 80% 30%, rgba(5,150,105,0.12), transparent); }
+    
+    /* Container untuk slide */
+    .slide-container {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+    
+    /* Individual slide styles */
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transform: translateX(100%);
+      transition: all 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+      overflow-y: auto;
+    }
+    
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      z-index: 10;
+    }
+    
+    .slide.prev {
+      transform: translateX(-100%);
+    }
+    
+    /* Logo melayang */
+    .floating-logo {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      width: auto;
+      height: 30px;
+      opacity: 0;
+      transition: all 0.5s ease;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+    }
+    
+    .floating-logo.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    /* Progress bar */
+    .progress-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.3);
+      z-index: 100;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    /* Indikator slide */
+    .slide-indicator {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: rgba(255, 255, 255, 0.8);
+      color: #10b981;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 14px;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Animasi untuk elemen */
+    .animate-fade-in {
+      opacity: 0;
+      animation: fadeIn 0.8s forwards;
+    }
+    
+    .animate-slide-up {
+      opacity: 0;
+      animation: slideUp 0.8s forwards;
+    }
+    
+    .animate-slide-right {
+      opacity: 0;
+      animation: slideRight 0.8s forwards;
+    }
+    
+    .animate-slide-left {
+      opacity: 0;
+      animation: slideLeft 0.8s forwards;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      from { 
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to { 
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes slideRight {
+      from { 
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to { 
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes slideLeft {
+      from { 
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to { 
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    /* Animasi untuk elemen kartu */
+    .card-animate {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s ease;
+    }
+    
+    .card-animate.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Delay untuk animasi bertahap */
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+    .delay-500 { animation-delay: 0.5s; }
+    
+    /* Navigation dots */
+    .nav-dot {
+      transition: all 0.3s ease;
+    }
+    
+    .nav-dot.active {
+      background-color: #059669;
+      transform: scale(1.2);
+    }
+    
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      animation: fadeIn 0.3s;
+    }
+    
+    .modal-content {
+      background-color: white;
+      margin: 5% auto;
+      padding: 30px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 800px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.4s;
+    }
+    
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    
+    .close:hover {
+      color: #000;
+    }
+    
+    /* Resume button */
+    .resume-btn {
+      position: fixed;
+      bottom: 80px;
+      right: 30px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+      transition: all 0.3s ease;
+      z-index: 60;
+      display: none;
+    }
+    
+    .resume-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+    }
+    
+    .resume-btn.visible {
+      display: block;
+    }
+    
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 30px;
+      height: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .scroll-indicator.visible {
+      opacity: 1;
+    }
+    
+    .scroll-indicator i {
+      color: #10b981;
+      font-size: 24px;
+      animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+      40% {transform: translateY(-10px);}
+      60% {transform: translateY(-5px);}
+    }
+    
+    
+    @keyframes pulse {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
   </style>
 </head>
 <body class="bg-gradient-to-b from-emerald-50 to-white text-slate-800">
+  <!-- Progress bar -->
+  <div class="progress-container">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+  
+  <!-- Floating Logo -->
+  <img src="https://i.postimg.cc/CL0BpHts/logo-lanscape.png" alt="Tata UMKM Logo" class="floating-logo" id="floating-logo" />
+  
+  <!-- Slide Indicator -->
+  <div class="slide-indicator" id="slide-indicator">1 / 11</div>
+  
   <!-- Floating Nav Dots -->
   <nav class="fixed right-4 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col gap-3" aria-label="Slide navigation">
-    <a href="#s1"  data-dot="s1"  class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
-    <a href="#s2"  data-dot="s2"  class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
-    <a href="#s3"  data-dot="s3"  class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
-    <a href="#s4"  data-dot="s4"  class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
-    <a href="#s5"  data-dot="s5"  class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
-    <a href="#s6"  data-dot="s6"  class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
-    <a href="#s7"  data-dot="s7"  class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
-    <a href="#s8"  data-dot="s8"  class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
-    <a href="#s9"  data-dot="s9"  class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
-    <a href="#s10" data-dot="s10" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
-    <a href="#s11" data-dot="s11" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="0" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="1" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="2" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="3" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="4" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="5" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="6" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="7" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="8" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="9" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
+    <a href="#" data-slide="10" class="nav-dot w-3 h-3 rounded-full bg-emerald-300 ring-2 ring-emerald-100 hover:bg-emerald-500 transition"></a>
   </nav>
 
-  <!-- Scroll container like slides -->
-  <main class="snap-container h-screen overflow-y-scroll snap-y snap-mandatory">
+  <!-- Scroll Indicator -->
+  <div class="scroll-indicator" id="scroll-indicator">
+    <i class="fas fa-chevron-down"></i>
+  </div>
+
+  <!-- Resume Button -->
+  <button class="resume-btn" id="resume-btn">
+    <i class="fas fa-file-alt mr-2"></i>Resume
+  </button>
+
+  <!-- Slide Container -->
+  <div class="slide-container" id="slide-container">
 
     <!-- 1. Cover Opening (Premium Hero) -->
-    <section id="s1" class="min-h-screen snap-start flex items-center hero-grid bg-white">
-      <div class="mx-auto w-full max-w-7xl px-6 py-16">
-        <div class="relative grid md:grid-cols-12 gap-10 items-center">
-          <!-- Left content -->
-          <div class="md:col-span-7">
-            <div class="flex items-center gap-4">
-              <img src="https://i.postimg.cc/CL0BpHts/logo-lanscape.png" alt="Tata UMKM Logo Landscape" class="hidden md:block w-full max-w-sm"/>
-              <img src="https://i.postimg.cc/CL0BpHXp/logo-normal.png" alt="Tata UMKM Logo Square" class="md:hidden w-16"/>
+    <section class="slide active" id="slide-0">
+      <div class="min-h-screen flex items-center hero-grid bg-white">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <div class="relative grid md:grid-cols-12 gap-10 items-center">
+            <!-- Left content -->
+            <div class="md:col-span-7">
+              <div class="flex items-center gap-4 animate-slide-left">
+                <img src="https://i.postimg.cc/CL0BpHts/logo-lanscape.png" alt="Tata UMKM Logo Landscape" class="hidden md:block w-full max-w-sm"/>
+                <img src="https://i.postimg.cc/q7YhPbqs/logo-baru.png" alt="Tata UMKM Logo Square" class="md:hidden w-16"/>
+              </div>
+              <p class="mt-4 text-xl md:text-2xl font-semibold text-emerald-700 animate-fade-in delay-200">Bantu UMKM Naik Kelas — dari Manual ke Digital</p>
+              <p class="mt-6 text-sm text-slate-500 animate-fade-in delay-300">by Andika Taftiyanur Rofi'</p>
+              <p class="mt-6 text-sm text-slate-500 animate-fade-in delay-300">Pitch Deck — Diplomat Success Challenge Season 16</p>
             </div>
-            <!-- <h1 class="mt-6 text-5xl md:text-6xl font-extrabold tracking-tight text-emerald-800 leading-[1.1]">Tata UMKM</h1>
-            <p class="mt-3 text-[18px] md:text-[20px] text-slate-700">Solusi Digitalisasi Bisnis</p> -->
-            <p class="mt-4 text-xl md:text-2xl font-semibold text-emerald-700">Bantu UMKM Naik Kelas — dari Manual ke Digital</p>
-            <p class="mt-6 text-sm text-slate-500">Pitch Deck — Diplomat Success Challenge Season 16</p>
-          </div>
-          <!-- Right visual (mock dashboard card) -->
-          <div class="md:col-span-5 relative">
-            <div class="absolute -inset-6 bg-emerald-200/40 blur-3xl rounded-full"></div>
-            <div class="relative bg-white/80 backdrop-blur rounded-3xl p-6 md:p-8 shadow-2xl border border-emerald-100">
-              <div class="flex items-center justify-between">
-                <h3 class="text-emerald-800 font-bold">Business Snapshot</h3>
-                <!-- <span class="text-xs text-slate-500">Live</span> -->
-              </div>
-              <div class="mt-4 grid grid-cols-3 gap-4 text-center">
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
-                  <div class="text-2xl font-extrabold text-emerald-700">70%</div>
-                  <div class="text-[11px] text-slate-500">Gross Margin</div>
+            <!-- Right visual (mock dashboard card) -->
+            <div class="md:col-span-5 relative animate-slide-right delay-200">
+              <div class="absolute -inset-6 bg-emerald-200/40 blur-3xl rounded-full"></div>
+              <div class="relative bg-white/80 backdrop-blur rounded-3xl p-6 md:p-8 shadow-2xl border border-emerald-100">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-emerald-800 font-bold">Business Snapshot</h3>
                 </div>
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
-                  <div class="text-2xl font-extrabold text-emerald-700">20+</div>
-                  <div class="text-[11px] text-slate-500">UMKM Dibantu</div>
+                <div class="mt-4 grid grid-cols-3 gap-4 text-center">
+                  <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 card-animate">
+                    <div class="text-2xl font-extrabold text-emerald-700">70%</div>
+                    <div class="text-[11px] text-slate-500">Gross Margin</div>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 card-animate">
+                    <div class="text-2xl font-extrabold text-emerald-700">20+</div>
+                    <div class="text-[11px] text-slate-500">UMKM Dibantu</div>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 card-animate">
+                    <div class="text-2xl font-extrabold text-emerald-700">3</div>
+                    <div class="text-[11px] text-slate-500">Produk Aktif</div>
+                  </div>
                 </div>
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
-                  <div class="text-2xl font-extrabold text-emerald-700">3</div>
-                  <div class="text-[11px] text-slate-500">Produk Aktif</div>
-                </div>
-              </div>
-              <div class="mt-6">
-                <div class="text-xs flex justify-between text-slate-500"><span>Traction</span><span>Scale</span></div>
-                <div class="h-2 bg-emerald-100 rounded-full">
-                  <div class="h-2 bg-emerald-600 rounded-full" style="width:68%"></div>
+                <div class="mt-6">
+                  <div class="text-xs flex justify-between text-slate-500"><span>Traction</span><span>Scale</span></div>
+                  <div class="h-2 bg-emerald-100 rounded-full">
+                    <div class="h-2 bg-emerald-600 rounded-full" style="width:68%"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -84,144 +382,152 @@
     </section>
 
     <!-- 2. Business Description -->
-    <section id="s2" class="min-h-screen snap-start flex items-center bg-white">
-      <div class="mx-auto w-full max-w-7xl px-6 py-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-emerald-800">Business Description</h2>
-        <p class="mt-2 text-slate-600">Masalah utama UMKM, solusi yang kami tawarkan, dan value yang membedakan Tata UMKM.</p>
-        <div class="mt-8 grid md:grid-cols-3 gap-6">
-          <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 shadow-sm">
-            <h3 class="font-semibold text-emerald-900">Problem</h3>
-            <ul class="mt-3 list-disc pl-5 text-slate-700 space-y-2 text-sm">
-              <li>Pencatatan manual → laporan keuangan berantakan.</li>
-              <li>Operasional tanpa SOP → tidak skalabel.</li>
-              <li>Akses tools digital rumit & mahal.</li>
-            </ul>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
-            <h3 class="font-semibold text-emerald-900">Solution</h3>
-            <ul class="mt-3 list-disc pl-5 text-slate-700 space-y-2 text-sm">
-              <li>Digitalisasi keuangan, inventory, transaksi (spreadsheet + web app ringan).</li>
-              <li>SOP siap pakai untuk operasional & manajemen.</li>
-              <li>Produk digital mudah dipakai & terjangkau.</li>
-            </ul>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
-            <h3 class="font-semibold text-emerald-900">Value Proposition & MVP</h3>
-            <p class="mt-3 text-slate-700 text-sm"><span class="font-semibold">MVP (Minimum Viable Product)</span>: template akuntansi, kalkulator RAB, aplikasi BukuBayar, dan web app inventory berbasis Google Apps Script. Mudah, murah, cepat, relevan untuk UMKM Indonesia.</p>
+    <section class="slide" id="slide-1">
+      <div class="min-h-screen flex items-center bg-white">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <h2 class="text-3xl md:text-4xl font-bold text-emerald-800 animate-slide-up">Business Description</h2>
+          <p class="mt-2 text-slate-600 animate-fade-in delay-200">Masalah utama UMKM, solusi yang kami tawarkan, dan value yang membedakan Tata UMKM.</p>
+          <div class="mt-8 grid md:grid-cols-3 gap-6">
+            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 shadow-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Problem</h3>
+              <ul class="mt-3 list-disc pl-5 text-slate-700 space-y-2 text-sm">
+                <li>Pencatatan manual → laporan keuangan berantakan.</li>
+                <li>Operasional tanpa SOP → tidak skalabel.</li>
+                <li>Akses tools digital rumit & mahal.</li>
+              </ul>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Solution</h3>
+              <ul class="mt-3 list-disc pl-5 text-slate-700 space-y-2 text-sm">
+                <li>Digitalisasi keuangan, inventory, transaksi (spreadsheet + web app ringan).</li>
+                <li>SOP siap pakai untuk operasional & manajemen.</li>
+                <li>Produk digital mudah dipakai & terjangkau.</li>
+              </ul>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Value Proposition & MVP</h3>
+              <p class="mt-3 text-slate-700 text-sm"><span class="font-semibold">MVP (Minimum Viable Product)</span>: template akuntansi, kalkulator RAB, aplikasi BukuBayar, dan web app inventory berbasis Google Apps Script. Mudah, murah, cepat, relevan untuk UMKM Indonesia.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 3. SDG's Pillar -->
-    <section id="s3" class="min-h-screen snap-start flex items-center bg-emerald-50">
-      <div class="mx-auto w-full max-w-7xl px-6 py-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-emerald-800">SDG's Pillar</h2>
-        <p class="mt-2 text-slate-600">Keterkaitan dengan tujuan pembangunan berkelanjutan untuk memperkuat aspek impact investment.</p>
-        <div class="mt-8 grid md:grid-cols-3 gap-6">
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
-            <span class="inline-block px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700">SDG 8</span>
-            <h3 class="mt-3 font-semibold text-emerald-900">Decent Work & Economic Growth</h3>
-            <p class="mt-2 text-sm text-slate-700">Mempercepat pertumbuhan UMKM melalui efisiensi operasional dan literasi digital.</p>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
-            <span class="inline-block px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700">SDG 9</span>
-            <h3 class="mt-3 font-semibold text-emerald-900">Industry, Innovation & Infrastructure</h3>
-            <p class="mt-2 text-sm text-slate-700">Mendorong adopsi teknologi sederhana yang berdampak nyata di akar rumput.</p>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
-            <span class="inline-block px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700">SDG 10</span>
-            <h3 class="mt-3 font-semibold text-emerald-900">Reduced Inequalities</h3>
-            <p class="mt-2 text-sm text-slate-700">Membuka akses tools bisnis yang terjangkau untuk usaha mikro dan kecil.</p>
+    <section class="slide" id="slide-2">
+      <div class="min-h-screen flex items-center bg-emerald-50">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <h2 class="text-3xl md:text-4xl font-bold text-emerald-800 animate-slide-up">SDG's Pillar</h2>
+          <p class="mt-2 text-slate-600 animate-fade-in delay-200">Keterkaitan dengan tujuan pembangunan berkelanjutan untuk memperkuat aspek impact investment.</p>
+          <div class="mt-8 grid md:grid-cols-3 gap-6">
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm card-animate">
+              <span class="inline-block px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700">SDG 8</span>
+              <h3 class="mt-3 font-semibold text-emerald-900">Decent Work & Economic Growth</h3>
+              <p class="mt-2 text-sm text-slate-700">Mempercepat pertumbuhan UMKM melalui efisiensi operasional dan literasi digital.</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm card-animate">
+              <span class="inline-block px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700">SDG 9</span>
+              <h3 class="mt-3 font-semibold text-emerald-900">Industry, Innovation & Infrastructure</h3>
+              <p class="mt-2 text-sm text-slate-700">Mendorong adopsi teknologi sederhana yang berdampak nyata di akar rumput.</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm card-animate">
+              <span class="inline-block px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700">SDG 10</span>
+              <h3 class="mt-3 font-semibold text-emerald-900">Reduced Inequalities</h3>
+              <p class="mt-2 text-sm text-slate-700">Membuka akses tools bisnis yang terjangkau untuk usaha mikro dan kecil.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 4. Teams -->
-    <section id="s4" class="min-h-screen snap-start flex items-center bg-white">
-      <div class="mx-auto w-full max-w-7xl px-6 py-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-emerald-800">Teams</h2>
-        <p class="mt-2 text-slate-600">Founding team & key personnel yang relevan dengan misi.</p>
-        <div class="mt-8 grid md:grid-cols-3 gap-6">
-          <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6">
-            <h3 class="font-semibold text-emerald-900">Founder / Business Lead</h3>
-            <p class="mt-2 text-sm text-slate-700">Spesialisasi perbaikan laporan keuangan, SOP operasional, dan digitalisasi; pengalaman menyelamatkan perusahaan dari kondisi hampir pailit.</p>
+    <section class="slide" id="slide-3">
+      <div class="min-h-screen flex items-center bg-white">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <h2 class="text-3xl md:text-4xl font-bold text-emerald-800 animate-slide-up">Teams</h2>
+          <p class="mt-2 text-slate-600 animate-fade-in delay-200">Founding team & key personnel yang relevan dengan misi.</p>
+          <div class="mt-8 grid md:grid-cols-3 gap-6">
+            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 card-animate">
+              <h3 class="font-semibold text-emerald-900">Founder / Business Lead</h3>
+              <p class="mt-2 text-sm text-slate-700">Spesialisasi perbaikan laporan keuangan, SOP operasional, dan digitalisasi; pengalaman menyelamatkan perusahaan dari kondisi hampir pailit.</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+              <h3 class="font-semibold text-emerald-900">IT Development – Ali Zaenal</h3>
+              <p class="mt-2 text-sm text-slate-700">Full‑stack web & Google Apps Script; integrasi spreadsheet, caching, export PDF, dan dashboard interaktif.</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+              <h3 class="font-semibold text-emerald-900">IT Development – Ramadika</h3>
+              <p class="mt-2 text-sm text-slate-700">Front‑end (Tailwind/React) & API; optimasi performa, UI/UX enterprise, serta otomatisasi workflow.</p>
+            </div>
           </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6">
-            <h3 class="font-semibold text-emerald-900">IT Development – Ali Zaenal</h3>
-            <p class="mt-2 text-sm text-slate-700">Full‑stack web & Google Apps Script; integrasi spreadsheet, caching, export PDF, dan dashboard interaktif.</p>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6">
-            <h3 class="font-semibold text-emerald-900">IT Development – Ramadika</h3>
-            <p class="mt-2 text-sm text-slate-700">Front‑end (Tailwind/React) & API; optimasi performa, UI/UX enterprise, serta otomatisasi workflow.</p>
-          </div>
-        </div>
-        <div class="mt-6 grid md:grid-cols-3 gap-6">
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6">
-            <h3 class="font-semibold text-emerald-900">Operations & SOP</h3>
-            <p class="mt-2 text-sm text-slate-700">Desain SOP, HR policy, quality control implementasi.</p>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6">
-            <h3 class="font-semibold text-emerald-900">Product & Content</h3>
-            <p class="mt-2 text-sm text-slate-700">Riset kebutuhan UMKM, materi edukasi, dokumentasi produk.</p>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6">
-            <h3 class="font-semibold text-emerald-900">Client Success</h3>
-            <p class="mt-2 text-sm text-slate-700">Onboarding, dukungan purna jual, dan pelatihan.</p>
+          <div class="mt-6 grid md:grid-cols-3 gap-6">
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+              <h3 class="font-semibold text-emerald-900">Operations & SOP</h3>
+              <p class="mt-2 text-sm text-slate-700">Desain SOP, HR policy, quality control implementasi.</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+              <h3 class="font-semibold text-emerald-900">Product & Content</h3>
+              <p class="mt-2 text-sm text-slate-700">Riset kebutuhan UMKM, materi edukasi, dokumentasi produk.</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+              <h3 class="font-semibold text-emerald-900">Client Success</h3>
+              <p class="mt-2 text-sm text-slate-700">Onboarding, dukungan purna jual, dan pelatihan.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 5. Market Size & Target Market -->
-    <section id="s5" class="min-h-screen snap-start flex items-center bg-emerald-50">
-      <div class="mx-auto w-full max-w-7xl px-6 py-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-emerald-800">Market Size & Target Market</h2>
-        <p class="mt-2 text-slate-600">TAM-SAM-SOM & profil pelanggan, dilengkapi validasi dan traction awal.</p>
-        <div class="mt-8 grid md:grid-cols-2 gap-8">
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6">
-            <h3 class="font-semibold text-emerald-900">TAM, SAM, SOM</h3>
-            <ul class="mt-3 text-sm text-slate-700 space-y-2">
-              <li><span class="font-semibold">TAM</span>: ±65 juta UMKM Indonesia</li>
-              <li><span class="font-semibold">SAM</span>: ±20 juta butuh digitalisasi dasar</li>
-              <li><span class="font-semibold">SOM</span>: 50.000 target pengguna awal</li>
-            </ul>
-            <!-- Simple bar representation -->
-            <div class="mt-5 space-y-3">
-              <div>
-                <div class="flex justify-between text-xs text-slate-500"><span>TAM</span><span>100%</span></div>
-                <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[100%] bg-emerald-600 rounded-full"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-xs text-slate-500"><span>SAM</span><span>31%</span></div>
-                <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[31%] bg-emerald-600 rounded-full"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-xs text-slate-500"><span>SOM</span><span>0.08%</span></div>
-                <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 bg-emerald-600 rounded-full" style="width:8%"></div></div>
-                <p class="mt-1 text-[11px] text-slate-500">(Proporsi SOM ditampilkan untuk konteks target awal)</p>
-              </div>
-            </div>
-          </div>
-          <div class="space-y-8">
-            <div class="rounded-2xl border border-emerald-100 bg-white p-6">
-              <h3 class="font-semibold text-emerald-900">Target Customers</h3>
-              <ul class="mt-3 grid sm:grid-cols-2 gap-2 text-sm text-slate-700">
-                <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">Ritel & Toko Perkakas</li>
-                <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">Kuliner (F&B)</li>
-                <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">Jasa & Bengkel</li>
-                <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">Manufaktur kecil</li>
-                <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">HR/Accounting UKM</li>
-                <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">Pekerja kantoran (tools)</li>
-              </ul>
-            </div>
-            <div class="rounded-2xl border border-emerald-100 bg-white p-6">
-              <h3 class="font-semibold text-emerald-900">Projects in Progress & Clients</h3>
+    <section class="slide" id="slide-4">
+      <div class="min-h-screen flex items-center bg-emerald-50">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <h2 class="text-3xl md:text-4xl font-bold text-emerald-800 animate-slide-up">Market Size & Target Market</h2>
+          <p class="mt-2 text-slate-600 animate-fade-in delay-200">TAM-SAM-SOM & profil pelanggan, dilengkapi validasi dan traction awal.</p>
+          <div class="mt-8 grid md:grid-cols-2 gap-8">
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+              <h3 class="font-semibold text-emerald-900">TAM, SAM, SOM</h3>
               <ul class="mt-3 text-sm text-slate-700 space-y-2">
-                <li><span class="font-semibold">Proyek</span>: Monitoring Kemitraan Petani Plasma; Absensi Karyawan; Inventory Management.</li>
-                <li><span class="font-semibold">Clients</span>: Isitaman; PT Java Indo Arjuna; Taman Arjuno.</li>
+                <li><span class="font-semibold">TAM</span>: ±65 juta UMKM Indonesia</li>
+                <li><span class="font-semibold">SAM</span>: ±20 juta butuh digitalisasi dasar</li>
+                <li><span class="font-semibold">SOM</span>: 50.000 target pengguna awal</li>
               </ul>
+              <!-- Simple bar representation -->
+              <div class="mt-5 space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs text-slate-500"><span>TAM</span><span>100%</span></div>
+                  <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[100%] bg-emerald-600 rounded-full"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs text-slate-500"><span>SAM</span><span>31%</span></div>
+                  <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[31%] bg-emerald-600 rounded-full"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs text-slate-500"><span>SOM</span><span>0.08%</span></div>
+                  <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 bg-emerald-600 rounded-full" style="width:8%"></div></div>
+                  <p class="mt-1 text-[11px] text-slate-500">(Proporsi SOM ditampilkan untuk konteks target awal)</p>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-8">
+              <div class="rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+                <h3 class="font-semibold text-emerald-900">Target Customers</h3>
+                <ul class="mt-3 grid sm:grid-cols-2 gap-2 text-sm text-slate-700">
+                  <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">Ritel & Toko Perkakas</li>
+                  <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">Kuliner (F&B)</li>
+                  <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">Jasa & Bengkel</li>
+                  <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">Manufaktur kecil</li>
+                  <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">HR/Accounting UKM</li>
+                  <li class="bg-emerald-50 rounded-lg px-3 py-2 border border-emerald-100">Pekerja kantoran (tools)</li>
+                </ul>
+              </div>
+              <div class="rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+                <h3 class="font-semibold text-emerald-900">Projects in Progress & Clients</h3>
+                <ul class="mt-3 text-sm text-slate-700 space-y-2">
+                  <li><span class="font-semibold">Proyek</span>: Monitoring Kemitraan Petani Plasma; Absensi Karyawan; Inventory Management.</li>
+                  <li><span class="font-semibold">Clients</span>: Isitaman; PT Java Indo Arjuna; Taman Arjuno.</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -229,474 +535,757 @@
     </section>
 
     <!-- 6. Business Model & Revenue Streams -->
-    <section id="s6" class="min-h-screen snap-start flex items-center bg-white">
-      <div class="mx-auto w-full max-w-7xl px-6 py-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-emerald-800">Business Model & Revenue Streams</h2>
-        <div class="mt-8 grid md:grid-cols-2 gap-8">
-          <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6">
-            <h3 class="font-semibold text-emerald-900">Model Bisnis</h3>
-            <div class="mt-3 flex flex-wrap gap-2 text-sm">
-              <span class="px-3 py-1 rounded-full bg-white border border-emerald-200">B2C – Produk Digital</span>
-              <span class="px-3 py-1 rounded-full bg-white border border-emerald-200">B2B – Konsultasi</span>
-              <span class="px-3 py-1 rounded-full bg-white border border-emerald-200">Custom Dev</span>
-              <span class="px-3 py-1 rounded-full bg-white border border-emerald-200">Support Berlangganan</span>
+    <section class="slide" id="slide-5">
+      <div class="min-h-screen flex items-center bg-white">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <h2 class="text-3xl md:text-4xl font-bold text-emerald-800 animate-slide-up">Business Model & Revenue Streams</h2>
+          <div class="mt-8 grid md:grid-cols-2 gap-8">
+            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 card-animate">
+              <h3 class="font-semibold text-emerald-900">Model Bisnis</h3>
+              <div class="mt-3 flex flex-wrap gap-2 text-sm">
+                <span class="px-3 py-1 rounded-full bg-white border border-emerald-200">B2C – Produk Digital</span>
+                <span class="px-3 py-1 rounded-full bg-white border border-emerald-200">B2B – Konsultasi</span>
+                <span class="px-3 py-1 rounded-full bg-white border border-emerald-200">Custom Dev</span>
+                <span class="px-3 py-1 rounded-full bg-white border border-emerald-200">Support Berlangganan</span>
+              </div>
             </div>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6">
-            <h3 class="font-semibold text-emerald-900">Revenue Streams</h3>
-            <ul class="mt-3 list-disc pl-5 text-sm text-slate-700 space-y-2">
-              <li>Penjualan produk digital (Rp 50k – Rp 300k/unit)</li>
-              <li>Paket konsultasi digitalisasi UMKM</li>
-              <li>Custom system development (GAS/Web App)</li>
-              <li>Subscription premium support</li>
-            </ul>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+              <h3 class="font-semibold text-emerald-900">Revenue Streams</h3>
+              <ul class="mt-3 list-disc pl-5 text-sm text-slate-700 space-y-2">
+                <li>Penjualan produk digital (Rp 50k – Rp 300k/unit)</li>
+                <li>Paket konsultasi digitalisasi UMKM</li>
+                <li>Custom system development (GAS/Web App)</li>
+                <li>Subscription premium support</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 7. Marketing -->
-    <section id="s7" class="min-h-screen snap-start flex items-center bg-emerald-50">
-      <div class="mx-auto w-full max-w-7xl px-6 py-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-emerald-800">Marketing</h2>
-        <p class="mt-2 text-slate-600">Go-to-market, akuisisi pelanggan, & branding/komunikasi.</p>
-        <div class="mt-8 grid md:grid-cols-4 gap-6">
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm">
-            <h3 class="font-semibold text-emerald-900">Content</h3>
-            <p class="mt-2 text-slate-700">Carousel, Reels, POV, case study, CTA konsultasi.</p>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm">
-            <h3 class="font-semibold text-emerald-900">Community</h3>
-            <p class="mt-2 text-slate-700">Grup belajar digitalisasi UMKM & webinar rutin.</p>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm">
-            <h3 class="font-semibold text-emerald-900">Partnership</h3>
-            <p class="mt-2 text-slate-700">Kolaborasi komunitas UMKM, BUMDes, event lokal.</p>
-          </div>
-          <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm">
-            <h3 class="font-semibold text-emerald-900">Advocacy</h3>
-            <p class="mt-2 text-slate-700">Testimoni klien, before-after, word of mouth.</p>
+    <section class="slide" id="slide-6">
+      <div class="min-h-screen flex items-center bg-emerald-50">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <h2 class="text-3xl md:text-4xl font-bold text-emerald-800 animate-slide-up">Marketing</h2>
+          <p class="mt-2 text-slate-600 animate-fade-in delay-200">Go-to-market, akuisisi pelanggan, & branding/komunikasi.</p>
+          <div class="mt-8 grid md:grid-cols-4 gap-6">
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Content</h3>
+              <p class="mt-2 text-slate-700">Carousel, Reels, POV, case study, CTA konsultasi.</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Community</h3>
+              <p class="mt-2 text-slate-700">Grup belajar digitalisasi UMKM & webinar rutin.</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Partnership</h3>
+              <p class="mt-2 text-slate-700">Kolaborasi komunitas UMKM, BUMDes, event lokal.</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Advocacy</h3>
+              <p class="mt-2 text-slate-700">Testimoni klien, before-after, word of mouth.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 8. Financial Statements (Revised – realistic & detailed) -->
-<section id="s8" class="min-h-screen snap-start flex items-center bg-white">
-  <div class="mx-auto w-full max-w-7xl px-6 py-16">
-    <h2 class="text-3xl md:text-4xl font-bold text-emerald-800">Financial Statements</h2>
-    <p class="mt-2 text-slate-600">Proyeksi realistis 3 tahun + rincian Year 1 (quarterly). Fokus pada organik, ticket size Indonesia, dan kapasitas tim.</p>
+    <section class="slide" id="slide-7">
+      <div class="min-h-screen flex items-center bg-white">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <h2 class="text-3xl md:text-4xl font-bold text-emerald-800 animate-slide-up">Financial Statements</h2>
+          <p class="mt-2 text-slate-600 animate-fade-in delay-200">Proyeksi realistis 3 tahun + rincian Year 1 (quarterly). Fokus pada organik, ticket size Indonesia, dan kapasitas tim.</p>
 
-    <!-- Assumptions -->
-    <div class="mt-6 grid md:grid-cols-3 gap-6">
-      <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 text-sm">
-        <h3 class="font-semibold text-emerald-900">Asumsi Produk & Harga</h3>
-        <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
-          <li>Produk digital (template/kalkulator) ASP ± <span class="font-medium">Rp75k</span>.</li>
-          <li>Konsultasi implementasi: <span class="font-medium">Rp3–12 jt</span> (ARPU proyek ± <span class="font-medium">Rp7.5 jt</span>).</li>
-          <li>Custom dev (GAS/Web App) ARPU ± <span class="font-medium">Rp12 jt</span>.</li>
-          <li>Support berlangganan: <span class="font-medium">Rp150k/bln</span> per klien.</li>
-        </ul>
-      </div>
-      <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm">
-        <h3 class="font-semibold text-emerald-900">Asumsi Akuisisi</h3>
-        <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
-          <li>Organik (konten & komunitas) → CAC rendah (± <span class="font-medium">Rp15–25k</span>).</li>
-          <li>Konversi funnel produk digital: 1.5–2.5% (improve via bundling).</li>
-          <li>Retensi repeat purchase produk digital: 45–60% / tahun.</li>
-        </ul>
-      </div>
-      <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm">
-        <h3 class="font-semibold text-emerald-900">Asumsi Margin & Biaya</h3>
-        <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
-          <li>GM produk digital ± <span class="font-medium">90%</span>; konsultasi <span class="font-medium">60–65%</span>; custom dev <span class="font-medium">70%</span>; support <span class="font-medium">80%</span>.</li>
-          <li>OPEX Year 1 fokus ke <span class="font-medium">people, tools, konten</span>; iklan ringan.</li>
-          <li>BEP Year 1 target Q3–Q4.</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Year 1 Quarterly Composition -->
-    <div class="mt-8 rounded-2xl border border-emerald-100 bg-white p-6">
-      <h3 class="font-semibold text-emerald-900">Proyeksi Year 1 (Quarterly – Komposisi Pendapatan)</h3>
-      <div class="overflow-x-auto mt-3">
-        <table class="w-full text-left text-sm text-slate-700">
-          <thead>
-            <tr class="text-xs text-slate-500">
-              <th class="py-2">Quarter</th>
-              <th class="py-2">Produk Digital</th>
-              <th class="py-2">Konsultasi</th>
-              <th class="py-2">Custom Dev</th>
-              <th class="py-2">Support (MRR→Q)</th>
-              <th class="py-2">Total Revenue</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="border-t border-emerald-100">
-              <td class="py-2">Q1</td>
-              <td class="py-2">120 unit × 75k = <span class="font-medium">Rp 9.0 jt</span></td>
-              <td class="py-2">1 × 7.5 jt = <span class="font-medium">Rp 7.5 jt</span></td>
-              <td class="py-2">—</td>
-              <td class="py-2">5 klien × 150k × 3 = <span class="font-medium">Rp 2.25 jt</span></td>
-              <td class="py-2 font-semibold text-emerald-800">Rp 18.75 jt</td>
-            </tr>
-            <tr class="border-t border-emerald-100">
-              <td class="py-2">Q2</td>
-              <td class="py-2">240 × 75k = <span class="font-medium">Rp 18.0 jt</span></td>
-              <td class="py-2">2 × 7.5 jt = <span class="font-medium">Rp 15.0 jt</span></td>
-              <td class="py-2">1 × 12 jt = <span class="font-medium">Rp 12.0 jt</span></td>
-              <td class="py-2">12 × 150k × 3 = <span class="font-medium">Rp 5.4 jt</span></td>
-              <td class="py-2 font-semibold text-emerald-800">Rp 50.4 jt</td>
-            </tr>
-            <tr class="border-t border-emerald-100">
-              <td class="py-2">Q3</td>
-              <td class="py-2">360 × 75k = <span class="font-medium">Rp 27.0 jt</span></td>
-              <td class="py-2">2 × 7.5 jt = <span class="font-medium">Rp 15.0 jt</span></td>
-              <td class="py-2">1 × 12 jt = <span class="font-medium">Rp 12.0 jt</span></td>
-              <td class="py-2">20 × 150k × 3 = <span class="font-medium">Rp 9.0 jt</span></td>
-              <td class="py-2 font-semibold text-emerald-800">Rp 63.0 jt</td>
-            </tr>
-            <tr class="border-t border-emerald-100">
-              <td class="py-2">Q4</td>
-              <td class="py-2">500 × 75k = <span class="font-medium">Rp 37.5 jt</span></td>
-              <td class="py-2">3 × 7.5 jt = <span class="font-medium">Rp 22.5 jt</span></td>
-              <td class="py-2">1 × 12 jt = <span class="font-medium">Rp 12.0 jt</span></td>
-              <td class="py-2">30 × 150k × 3 = <span class="font-medium">Rp 13.5 jt</span></td>
-              <td class="py-2 font-semibold text-emerald-800">Rp 85.5 jt</td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr class="border-t border-emerald-200 font-semibold text-emerald-800">
-              <td class="py-2">Total Y1</td>
-              <td class="py-2">Rp 91.5 jt</td>
-              <td class="py-2">Rp 60.0 jt</td>
-              <td class="py-2">Rp 36.0 jt</td>
-              <td class="py-2">Rp 30.15 jt</td>
-              <td class="py-2">Rp 217.65 jt</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </div>
-
-    <!-- Year 1 P&L -->
-    <div class="mt-8 rounded-2xl border border-emerald-100 bg-white p-6">
-      <h3 class="font-semibold text-emerald-900">Year 1 P&L (Ringkas)</h3>
-      <div class="overflow-x-auto mt-3">
-        <table class="w-full text-left text-sm text-slate-700">
-          <thead>
-            <tr class="text-xs text-slate-500">
-              <th class="py-2">Quarter</th>
-              <th class="py-2">Revenue</th>
-              <th class="py-2">COGS (±30%)</th>
-              <th class="py-2">Gross Profit</th>
-              <th class="py-2">OPEX</th>
-              <th class="py-2">Net Income</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="border-t border-emerald-100">
-              <td class="py-2">Q1</td>
-              <td class="py-2">18.75</td>
-              <td class="py-2">5.60</td>
-              <td class="py-2">13.15</td>
-              <td class="py-2">17.00</td>
-              <td class="py-2 text-rose-600">-3.85</td>
-            </tr>
-            <tr class="border-t border-emerald-100">
-              <td class="py-2">Q2</td>
-              <td class="py-2">50.40</td>
-              <td class="py-2">14.60</td>
-              <td class="py-2">35.80</td>
-              <td class="py-2">22.00</td>
-              <td class="py-2 text-emerald-700">13.80</td>
-            </tr>
-            <tr class="border-t border-emerald-100">
-              <td class="py-2">Q3</td>
-              <td class="py-2">63.00</td>
-              <td class="py-2">18.90</td>
-              <td class="py-2">44.10</td>
-              <td class="py-2">27.00</td>
-              <td class="py-2 text-emerald-700">17.10</td>
-            </tr>
-            <tr class="border-t border-emerald-100">
-              <td class="py-2">Q4</td>
-              <td class="py-2">85.50</td>
-              <td class="py-2">25.70</td>
-              <td class="py-2">59.80</td>
-              <td class="py-2">33.00</td>
-              <td class="py-2 text-emerald-700">26.80</td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr class="border-t border-emerald-200 font-semibold text-emerald-800">
-              <td class="py-2">Total Y1 (juta IDR)</td>
-              <td class="py-2">217.65</td>
-              <td class="py-2">64.80</td>
-              <td class="py-2">152.85</td>
-              <td class="py-2">99.00</td>
-              <td class="py-2">53.85</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-      <p class="mt-3 text-xs text-slate-500">Catatan: OPEX mencakup people (freelance/part-time), tools/hosting, konten, operasional, dan buffer iklan ringan.</p>
-    </div>
-
-    <!-- Year 2 & 3 (Annual) -->
-    <div class="mt-8 grid md:grid-cols-2 gap-6">
-      <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 text-sm">
-        <h3 class="font-semibold text-emerald-900">Year 2 (Annual)</h3>
-        <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
-          <li>Revenue ± <span class="font-medium">Rp 550–600 jt</span> (2.5× Y1) — scale produk & B2B.</li>
-          <li>GM rata-rata ± <span class="font-medium">68%</span>; OPEX ± <span class="font-medium">Rp 260 jt</span>.</li>
-          <li>Net Income estimasi: <span class="font-medium">Rp 110–140 jt</span>.</li>
-        </ul>
-      </div>
-      <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 text-sm">
-        <h3 class="font-semibold text-emerald-900">Year 3 (Annual)</h3>
-        <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
-          <li>Revenue ± <span class="font-medium">Rp 1.5–1.8 M</span> (≈3× Y2) — paket enterprise & kemitraan nasional.</li>
-          <li>GM rata-rata ± <span class="font-medium">65%</span>; OPEX ± <span class="font-medium">Rp 900 jt</span>.</li>
-          <li>Net Income estimasi: <span class="font-medium">Rp 140–180 jt</span>.</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Sensitivity -->
-    <div class="mt-8 rounded-2xl border border-emerald-100 bg-white p-6 text-sm">
-      <h3 class="font-semibold text-emerald-900">Sensitivity (Y1)</h3>
-      <div class="grid md:grid-cols-3 gap-4 mt-3">
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
-          <div class="font-bold text-emerald-700">Conservative</div>
-          <div class="text-xs text-slate-500 mt-1">-25% volume</div>
-          <div class="text-sm mt-2">Revenue: ~Rp 160 jt<br>Net: ~Rp 20 jt</div>
-        </div>
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
-          <div class="font-bold text-emerald-700">Base Case</div>
-          <div class="text-xs text-slate-500 mt-1">seperti tabel</div>
-          <div class="text-sm mt-2">Revenue: Rp 218 jt<br>Net: Rp 54 jt</div>
-        </div>
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
-          <div class="font-bold text-emerald-700">Aggressive</div>
-          <div class="text-xs text-slate-500 mt-1">+25% volume</div>
-          <div class="text-sm mt-2">Revenue: ~Rp 270 jt<br>Net: ~Rp 80 jt</div>
-        </div>
-      </div>
-    </div>
-
-    <p class="mt-4 text-xs text-slate-500">
-      *Semua angka dalam juta IDR kecuali dinyatakan lain.</p>
-  </div>
-</section>
-
-
-
-    <!-- 9. Investment (Revised – aligned with Financials) -->
-<section id="s9" class="min-h-screen snap-start flex items-center bg-emerald-50">
-  <div class="mx-auto w-full max-w-7xl px-6 py-16">
-    <h2 class="text-3xl md:text-4xl font-bold text-emerald-800">Investment</h2>
-    <p class="mt-2 text-slate-600">Kebutuhan pendanaan diselaraskan dengan OPEX, target pertumbuhan, dan runway 18 bulan.</p>
-
-    <div class="mt-8 grid md:grid-cols-2 gap-8">
-      <!-- Funding Needs -->
-      <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm">
-        <h3 class="font-semibold text-emerald-900">Funding Needs</h3>
-        <p class="mt-2 text-slate-700 text-lg font-bold">Rp <span class="align-middle">450</span> juta</p>
-        <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
-          <li><span class="font-medium">Runway 18 bulan</span> (OPEX Y1 ± Rp 99 jt + scale konten & tim inti Y2).</li>
-          <li>Menopang percepatan akuisisi organik & kanal partnership.</li>
-          <li>Buffer eksekusi proyek B2B dan penguatan produk digital.</li>
-        </ul>
-        <p class="mt-3 text-xs text-slate-500">Catatan: angka mempertimbangkan OPEX Y1, rencana scale Y2, dan cadangan risiko.</p>
-      </div>
-
-      <!-- Use of Funds -->
-      <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm">
-        <h3 class="font-semibold text-emerald-900">Use of Funds</h3>
-        <ul class="mt-3 space-y-4">
-          <li>
-            <div class="flex justify-between text-xs text-slate-500"><span>Marketing & Branding</span><span>35%</span></div>
-            <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[35%] bg-emerald-600 rounded-full"></div></div>
-            <p class="text-xs text-slate-500 mt-1">Konten harian, materi edukasi, komunitas, event kecil, eksperimen iklan ringan.</p>
-          </li>
-          <li>
-            <div class="flex justify-between text-xs text-slate-500"><span>People (Core Team & Freelance)</span><span>30%</span></div>
-            <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[30%] bg-emerald-600 rounded-full"></div></div>
-            <p class="text-xs text-slate-500 mt-1">IT dev, ops/SOP, client success, dan content ops.</p>
-          </li>
-          <li>
-            <div class="flex justify-between text-xs text-slate-500"><span>Product & Tools</span><span>20%</span></div>
-            <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[20%] bg-emerald-600 rounded-full"></div></div>
-            <p class="text-xs text-slate-500 mt-1">Hosting, automations, QA, peningkatan UI/UX & fitur (GAS/Web App).</p>
-          </li>
-          <li>
-            <div class="flex justify-between text-xs text-slate-500"><span>Ops, Legal & Partnership</span><span>15%</span></div>
-            <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[15%] bg-emerald-600 rounded-full"></div></div>
-            <p class="text-xs text-slate-500 mt-1">Operasional, legalitas, kerja sama komunitas/asosiasi.</p>
-          </li>
-        </ul>
-        <p class="mt-4 text-slate-700"><span class="font-semibold">Return Outlook</span> (base case): profitabilitas Y1 (Q3–Q4), scale Y2 (Rp 550–600 jt), dan penggandaan pendapatan Y3 (Rp 1.5–1.8 M) membuka potensi exit/next round.</p>
-      </div>
-    </div>
-
-    <!-- Capital Plan & KPIs -->
-    <div class="mt-8 rounded-2xl border border-emerald-100 bg-white p-6 text-sm">
-      <h3 class="font-semibold text-emerald-900">Capital Plan & KPIs</h3>
-      <div class="grid md:grid-cols-3 gap-4 mt-3">
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
-          <div class="font-bold text-emerald-700">12 Bulan</div>
-          <div class="text-xs text-slate-500 mt-1">BEP tercapai</div>
-          <div class="text-sm mt-2">8 proyek konsultasi, 3 custom dev, 30+ klien support aktif.</div>
-        </div>
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
-          <div class="font-bold text-emerald-700">18 Bulan</div>
-          <div class="text-xs text-slate-500 mt-1">MRR stabil</div>
-          <div class="text-sm mt-2">>60 klien support, >3.000 unit produk digital terjual kumulatif.</div>
-        </div>
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
-          <div class="font-bold text-emerald-700">24–30 Bulan</div>
-          <div class="text-xs text-slate-500 mt-1">Scale nasional</div>
-          <div class="text-sm mt-2">Pendapatan tahunan Rp 550–600 jt (Y2), menuju Rp 1.5–1.8 M (Y3).</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-    <!-- 10. Milestone (Revised – aligned with Financials) -->
-<section id="s10" class="min-h-screen snap-start flex items-center bg-white">
-  <div class="mx-auto w-full max-w-7xl px-6 py-16">
-    <h2 class="text-3xl md:text-4xl font-bold text-emerald-800">Milestone</h2>
-    <p class="mt-2 text-slate-600">Roadmap yang terukur dan konsisten dengan proyeksi keuangan.</p>
-
-    <ol class="mt-8 relative border-s border-emerald-200 pl-6 space-y-10">
-      <!-- H1 2025 -->
-      <li>
-        <span class="absolute -left-1.5 mt-1 h-3 w-3 rounded-full bg-emerald-600 ring-4 ring-emerald-200"></span>
-        <h3 class="font-semibold text-emerald-900">H1 2025 — Validasi & Fondasi</h3>
-        <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 mt-2">
-          <ul class="list-disc pl-5 space-y-2">
-            <li>Rilis: BukuBayar (MVP), kalkulator RAB, template akuntansi.</li>
-            <li>Pilot implementasi: Inventory & Absensi (2–3 klien).</li>
-            <li>Playbook SOP & onboarding UMKM.</li>
-          </ul>
-          <ul class="list-disc pl-5 space-y-2">
-            <li><span class="font-medium">Target</span>: 120–240 unit produk digital/kuartal.</li>
-            <li>1–2 proyek konsultasi/kuartal, 5–12 klien support kumulatif.</li>
-            <li>NPS ≥ 60; dasar komunitas & konten harian.</li>
-          </ul>
-        </div>
-      </li>
-
-      <!-- H2 2025 -->
-      <li>
-        <span class="absolute -left-1.5 mt-1 h-3 w-3 rounded-full bg-emerald-600 ring-4 ring-emerald-200"></span>
-        <h3 class="font-semibold text-emerald-900">H2 2025 — Menuju BEP & Scale Ringan</h3>
-        <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 mt-2">
-          <ul class="list-disc pl-5 space-y-2">
-            <li>Upgrade BukuBayar (MVP → v1), bundling template premium.</li>
-            <li>Program support langganan & mini-course onboarding.</li>
-            <li>Mulai kanal reseller/afiliasi komunitas.</li>
-          </ul>
-          <ul class="list-disc pl-5 space-y-2">
-            <li><span class="font-medium">Target</span>: 360–500 unit produk digital/kuartal.</li>
-            <li>2–3 proyek konsultasi/kuartal; 1 custom dev/kuartal.</li>
-            <li><span class="font-medium">BEP tercapai</span> (Q3–Q4); 20–30 klien support aktif.</li>
-          </ul>
-        </div>
-      </li>
-
-      <!-- 2026 -->
-      <li>
-        <span class="absolute -left-1.5 mt-1 h-3 w-3 rounded-full bg-emerald-600 ring-4 ring-emerald-200"></span>
-        <h3 class="font-semibold text-emerald-900">2026 — Scale Produk & B2B</h3>
-        <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 mt-2">
-          <ul class="list-disc pl-5 space-y-2">
-            <li>Marketplace tools (template + modul add-on).</li>
-            <li>Paket enterprise (audit + implementasi SOP end-to-end).</li>
-            <li>Kemitraan nasional (asosiasi/komunitas besar).</li>
-          </ul>
-          <ul class="list-disc pl-5 space-y-2">
-            <li><span class="font-medium">Target pendapatan Y2</span>: Rp 550–600 jt.</li>
-            <li>3–4 ribu unit produk digital/tahun; 25–35 proyek konsultasi.</li>
-            <li>60–100 klien support aktif; CSAT ≥ 4.6/5.</li>
-          </ul>
-        </div>
-      </li>
-
-      <!-- 2027 -->
-      <li>
-        <span class="absolute -left-1.5 mt-1 h-3 w-3 rounded-full bg-emerald-600 ring-4 ring-emerald-200"></span>
-        <h3 class="font-semibold text-emerald-900">2027 — Konsolidasi & Enterprise</h3>
-        <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 mt-2">
-          <ul class="list-disc pl-5 space-y-2">
-            <li>Platform modular (finance, inventory, HR) & integrasi pembayaran.</li>
-            <li>Program sertifikasi konsultan & channel partner.</li>
-            <li>Pilot lintas wilayah/regional (awal).</li>
-          </ul>
-          <ul class="list-disc pl-5 space-y-2">
-            <li><span class="font-medium">Target pendapatan Y3</span>: Rp 1.5–1.8 M.</li>
-            <li>12–15 ribu unit produk digital/tahun; 60–100 akun enterprise/B2B.</li>
-            <li>Net Revenue Retention ≥ 120%; EBIT margin ≥ 20%.</li>
-          </ul>
-        </div>
-      </li>
-    </ol>
-  </div>
-</section>
-
-
-
-    <!-- 11. Cover Closing -->
-    <section id="s11" class="min-h-screen snap-start flex items-center bg-emerald-950 text-emerald-50">
-      <div class="mx-auto w-full max-w-7xl px-6 py-16">
-        <div class="grid md:grid-cols-2 gap-10 items-center">
-          <div>
-            <img src="https://i.postimg.cc/CL0BpHXp/logo-normal.png" alt="Tata UMKM Logo" class="w-28" />
-            <h2 class="mt-6 text-3xl md:text-4xl font-extrabold">Together, We Scale Small Business</h2>
-            <p class="mt-3 text-emerald-200">Bersama Tata UMKM, mari bangun bisnis Indonesia yang lebih tertata, digital, dan naik kelas.</p>
-            <div class="mt-6 flex flex-wrap gap-3 text-sm">
-              <a href="mailto:tataumkm.id@gmail.com" class="px-4 py-2 rounded-xl border border-emerald-500 hover:bg-emerald-800 transition">Email</a>
-              <a href="https://wa.me/6285117517554" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 transition">WhatsApp</a>
+          <!-- Assumptions -->
+          <div class="mt-6 grid md:grid-cols-3 gap-6">
+            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Asumsi Produk & Harga</h3>
+              <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
+                <li>Produk digital (template/kalkulator) ASP ± <span class="font-medium">Rp75k</span>.</li>
+                <li>Konsultasi implementasi: <span class="font-medium">Rp3–12 jt</span> (ARPU proyek ± <span class="font-medium">Rp7.5 jt</span>).</li>
+                <li>Custom dev (GAS/Web App) ARPU ± <span class="font-medium">Rp12 jt</span>.</li>
+                <li>Support berlangganan: <span class="font-medium">Rp150k/bln</span> per klien.</li>
+              </ul>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Asumsi Akuisisi</h3>
+              <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
+                <li>Organik (konten & komunitas) → CAC rendah (± <span class="font-medium">Rp15–25k</span>).</li>
+                <li>Konversi funnel produk digital: 1.5–2.5% (improve via bundling).</li>
+                <li>Retensi repeat purchase produk digital: 45–60% / tahun.</li>
+              </ul>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Asumsi Margin & Biaya</h3>
+              <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
+                <li>GM produk digital ± <span class="font-medium">90%</span>; konsultasi <span class="font-medium">60–65%</span>; custom dev <span class="font-medium">70%</span>; support <span class="font-medium">80%</span>.</li>
+                <li>OPEX Year 1 fokus ke <span class="font-medium">people, tools, konten</span>; iklan ringan.</li>
+                <li>BEP Year 1 target Q3–Q4.</li>
+              </ul>
             </div>
           </div>
-          <div class="bg-white/10 rounded-2xl p-8 border border-emerald-800">
-            <h3 class="font-semibold">Kontak</h3>
-            <ul class="mt-3 text-emerald-100 text-sm space-y-2">
-              <li>Email    : <a href="mailto:tataumkm.id@gmail.com" class="underline decoration-emerald-400">tataumkm.id@gmail.com</a></li>
-              <li>WhatsApp : <a href="https://wa.me/6285117517554" target="_blank" class="underline decoration-emerald-400">085117517554</a></li>
-            </ul>
+
+          <!-- Year 1 Quarterly Composition -->
+          <div class="mt-8 rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+            <h3 class="font-semibold text-emerald-900">Proyeksi Year 1 (Quarterly – Komposisi Pendapatan)</h3>
+            <div class="overflow-x-auto mt-3">
+              <table class="w-full text-left text-sm text-slate-700">
+                <thead>
+                  <tr class="text-xs text-slate-500">
+                    <th class="py-2">Quarter</th>
+                    <th class="py-2">Produk Digital</th>
+                    <th class="py-2">Konsultasi</th>
+                    <th class="py-2">Custom Dev</th>
+                    <th class="py-2">Support (MRR→Q)</th>
+                    <th class="py-2">Total Revenue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-t border-emerald-100">
+                    <td class="py-2">Q1</td>
+                    <td class="py-2">120 unit × 75k = <span class="font-medium">Rp 9.0 jt</span></td>
+                    <td class="py-2">1 × 7.5 jt = <span class="font-medium">Rp 7.5 jt</span></td>
+                    <td class="py-2">—</td>
+                    <td class="py-2">5 klien × 150k × 3 = <span class="font-medium">Rp 2.25 jt</span></td>
+                    <td class="py-2 font-semibold text-emerald-800">Rp 18.75 jt</td>
+                  </tr>
+                  <tr class="border-t border-emerald-100">
+                    <td class="py-2">Q2</td>
+                    <td class="py-2">240 × 75k = <span class="font-medium">Rp 18.0 jt</span></td>
+                    <td class="py-2">2 × 7.5 jt = <span class="font-medium">Rp 15.0 jt</span></td>
+                    <td class="py-2">1 × 12 jt = <span class="font-medium">Rp 12.0 jt</span></td>
+                    <td class="py-2">12 × 150k × 3 = <span class="font-medium">Rp 5.4 jt</span></td>
+                    <td class="py-2 font-semibold text-emerald-800">Rp 50.4 jt</td>
+                  </tr>
+                  <tr class="border-t border-emerald-100">
+                    <td class="py-2">Q3</td>
+                    <td class="py-2">360 × 75k = <span class="font-medium">Rp 27.0 jt</span></td>
+                    <td class="py-2">2 × 7.5 jt = <span class="font-medium">Rp 15.0 jt</span></td>
+                    <td class="py-2">1 × 12 jt = <span class="font-medium">Rp 12.0 jt</span></td>
+                    <td class="py-2">20 × 150k × 3 = <span class="font-medium">Rp 9.0 jt</span></td>
+                    <td class="py-2 font-semibold text-emerald-800">Rp 63.0 jt</td>
+                  </tr>
+                  <tr class="border-t border-emerald-100">
+                    <td class="py-2">Q4</td>
+                    <td class="py-2">500 × 75k = <span class="font-medium">Rp 37.5 jt</span></td>
+                    <td class="py-2">3 × 7.5 jt = <span class="font-medium">Rp 22.5 jt</span></td>
+                    <td class="py-2">1 × 12 jt = <span class="font-medium">Rp 12.0 jt</span></td>
+                    <td class="py-2">30 × 150k × 3 = <span class="font-medium">Rp 13.5 jt</span></td>
+                    <td class="py-2 font-semibold text-emerald-800">Rp 85.5 jt</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="border-t border-emerald-200 font-semibold text-emerald-800">
+                    <td class="py-2">Total Y1</td>
+                    <td class="py-2">Rp 91.5 jt</td>
+                    <td class="py-2">Rp 60.0 jt</td>
+                    <td class="py-2">Rp 36.0 jt</td>
+                    <td class="py-2">Rp 30.15 jt</td>
+                    <td class="py-2">Rp 217.65 jt</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
           </div>
+
+          <!-- Year 1 P&L -->
+          <div class="mt-8 rounded-2xl border border-emerald-100 bg-white p-6 card-animate">
+            <h3 class="font-semibold text-emerald-900">Year 1 P&L (Ringkas)</h3>
+            <div class="overflow-x-auto mt-3">
+              <table class="w-full text-left text-sm text-slate-700">
+                <thead>
+                  <tr class="text-xs text-slate-500">
+                    <th class="py-2">Quarter</th>
+                    <th class="py-2">Revenue</th>
+                    <th class="py-2">COGS (±30%)</th>
+                    <th class="py-2">Gross Profit</th>
+                    <th class="py-2">OPEX</th>
+                    <th class="py-2">Net Income</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-t border-emerald-100">
+                    <td class="py-2">Q1</td>
+                    <td class="py-2">18.75</td>
+                    <td class="py-2">5.60</td>
+                    <td class="py-2">13.15</td>
+                    <td class="py-2">17.00</td>
+                    <td class="py-2 text-rose-600">-3.85</td>
+                  </tr>
+                  <tr class="border-t border-emerald-100">
+                    <td class="py-2">Q2</td>
+                    <td class="py-2">50.40</td>
+                    <td class="py-2">14.60</td>
+                    <td class="py-2">35.80</td>
+                    <td class="py-2">22.00</td>
+                    <td class="py-2 text-emerald-700">13.80</td>
+                  </tr>
+                  <tr class="border-t border-emerald-100">
+                    <td class="py-2">Q3</td>
+                    <td class="py-2">63.00</td>
+                    <td class="py-2">18.90</td>
+                    <td class="py-2">44.10</td>
+                    <td class="py-2">27.00</td>
+                    <td class="py-2 text-emerald-700">17.10</td>
+                  </tr>
+                  <tr class="border-t border-emerald-100">
+                    <td class="py-2">Q4</td>
+                    <td class="py-2">85.50</td>
+                    <td class="py-2">25.70</td>
+                    <td class="py-2">59.80</td>
+                    <td class="py-2">33.00</td>
+                    <td class="py-2 text-emerald-700">26.80</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="border-t border-emerald-200 font-semibold text-emerald-800">
+                    <td class="py-2">Total Y1 (juta IDR)</td>
+                    <td class="py-2">217.65</td>
+                    <td class="py-2">64.80</td>
+                    <td class="py-2">152.85</td>
+                    <td class="py-2">99.00</td>
+                    <td class="py-2">53.85</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <p class="mt-3 text-xs text-slate-500">Catatan: OPEX mencakup people (freelance/part-time), tools/hosting, konten, operasional, dan buffer iklan ringan.</p>
+          </div>
+
+          <!-- Year 2 & 3 (Annual) -->
+          <div class="mt-8 grid md:grid-cols-2 gap-6">
+            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Year 2 (Annual)</h3>
+              <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
+                <li>Revenue ± <span class="font-medium">Rp 550–600 jt</span> (2.5× Y1) — scale produk & B2B.</li>
+                <li>GM rata-rata ± <span class="font-medium">68%</span>; OPEX ± <span class="font-medium">Rp 260 jt</span>.</li>
+                <li>Net Income estimasi: <span class="font-medium">Rp 110–140 jt</span>.</li>
+              </ul>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Year 3 (Annual)</h3>
+              <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
+                <li>Revenue ± <span class="font-medium">Rp 1.5–1.8 M</span> (≈3× Y2) — paket enterprise & kemitraan nasional.</li>
+                <li>GM rata-rata ± <span class="font-medium">65%</span>; OPEX ± <span class="font-medium">Rp 900 jt</span>.</li>
+                <li>Net Income estimasi: <span class="font-medium">Rp 140–180 jt</span>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Sensitivity -->
+          <div class="mt-8 rounded-2xl border border-emerald-100 bg-white p-6 text-sm card-animate">
+            <h3 class="font-semibold text-emerald-900">Sensitivity (Y1)</h3>
+            <div class="grid md:grid-cols-3 gap-4 mt-3">
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div class="font-bold text-emerald-700">Conservative</div>
+                <div class="text-xs text-slate-500 mt-1">-25% volume</div>
+                <div class="text-sm mt-2">Revenue: ~Rp 160 jt<br>Net: ~Rp 20 jt</div>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div class="font-bold text-emerald-700">Base Case</div>
+                <div class="text-xs text-slate-500 mt-1">seperti tabel</div>
+                <div class="text-sm mt-2">Revenue: Rp 218 jt<br>Net: Rp 54 jt</div>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div class="font-bold text-emerald-700">Aggressive</div>
+                <div class="text-xs text-slate-500 mt-1">+25% volume</div>
+                <div class="text-sm mt-2">Revenue: ~Rp 270 jt<br>Net: ~Rp 80 jt</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-4 text-xs text-slate-500">
+            *Semua angka dalam juta IDR kecuali dinyatakan lain.</p>
         </div>
-        <p class="mt-10 text-xs text-emerald-400">© 2025 Tata UMKM — Pitch Deck untuk Diplomat Success Challenge Season 16</p>
       </div>
     </section>
 
-  </main>
+    <!-- 9. Investment (Revised – aligned with Financials) -->
+    <section class="slide" id="slide-8">
+      <div class="min-h-screen flex items-center bg-emerald-50">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <h2 class="text-3xl md:text-4xl font-bold text-emerald-800 animate-slide-up">Investment</h2>
+          <p class="mt-2 text-slate-600 animate-fade-in delay-200">Kebutuhan pendanaan diselaraskan dengan OPEX, target pertumbuhan, dan runway 18 bulan.</p>
 
-  <!-- Active dot indicator script -->
+          <div class="mt-8 grid md:grid-cols-2 gap-8">
+            <!-- Funding Needs -->
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Funding Needs</h3>
+              <p class="mt-2 text-slate-700 text-lg font-bold">Rp <span class="align-middle">450</span> juta</p>
+              <ul class="mt-3 list-disc pl-5 space-y-2 text-slate-700">
+                <li><span class="font-medium">Runway 18 bulan</span> (OPEX Y1 ± Rp 99 jt + scale konten & tim inti Y2).</li>
+                <li>Menopang percepatan akuisisi organik & kanal partnership.</li>
+                <li>Buffer eksekusi proyek B2B dan penguatan produk digital.</li>
+              </ul>
+              <p class="mt-3 text-xs text-slate-500">Catatan: angka mempertimbangkan OPEX Y1, rencana scale Y2, dan cadangan risiko.</p>
+            </div>
+
+            <!-- Use of Funds -->
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm card-animate">
+              <h3 class="font-semibold text-emerald-900">Use of Funds</h3>
+              <ul class="mt-3 space-y-4">
+                <li>
+                  <div class="flex justify-between text-xs text-slate-500"><span>Marketing & Branding</span><span>35%</span></div>
+                  <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[35%] bg-emerald-600 rounded-full"></div></div>
+                  <p class="text-xs text-slate-500 mt-1">Konten harian, materi edukasi, komunitas, event kecil, eksperimen iklan ringan.</p>
+                </li>
+                <li>
+                  <div class="flex justify-between text-xs text-slate-500"><span>People (Core Team & Freelance)</span><span>30%</span></div>
+                  <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[30%] bg-emerald-600 rounded-full"></div></div>
+                  <p class="text-xs text-slate-500 mt-1">IT dev, ops/SOP, client success, dan content ops.</p>
+                </li>
+                <li>
+                  <div class="flex justify-between text-xs text-slate-500"><span>Product & Tools</span><span>20%</span></div>
+                  <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[20%] bg-emerald-600 rounded-full"></div></div>
+                  <p class="text-xs text-slate-500 mt-1">Hosting, automations, QA, peningkatan UI/UX & fitur (GAS/Web App).</p>
+                </li>
+                <li>
+                  <div class="flex justify-between text-xs text-slate-500"><span>Ops, Legal & Partnership</span><span>15%</span></div>
+                  <div class="h-2 bg-emerald-100 rounded-full"><div class="h-2 w-[15%] bg-emerald-600 rounded-full"></div></div>
+                  <p class="text-xs text-slate-500 mt-1">Operasional, legalitas, kerja sama komunitas/asosiasi.</p>
+                </li>
+              </ul>
+              <p class="mt-4 text-slate-700"><span class="font-semibold">Return Outlook</span> (base case): profitabilitas Y1 (Q3–Q4), scale Y2 (Rp 550–600 jt), dan penggandaan pendapatan Y3 (Rp 1.5–1.8 M) membuka potensi exit/next round.</p>
+            </div>
+          </div>
+
+          <!-- Capital Plan & KPIs -->
+          <div class="mt-8 rounded-2xl border border-emerald-100 bg-white p-6 text-sm card-animate">
+            <h3 class="font-semibold text-emerald-900">Capital Plan & KPIs</h3>
+            <div class="grid md:grid-cols-3 gap-4 mt-3">
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div class="font-bold text-emerald-700">12 Bulan</div>
+                <div class="text-xs text-slate-500 mt-1">BEP tercapai</div>
+                <div class="text-sm mt-2">8 proyek konsultasi, 3 custom dev, 30+ klien support aktif.</div>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div class="font-bold text-emerald-700">18 Bulan</div>
+                <div class="text-xs text-slate-500 mt-1">MRR stabil</div>
+                <div class="text-sm mt-2">>60 klien support, >3.000 unit produk digital terjual kumulatif.</div>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div class="font-bold text-emerald-700">24–30 Bulan</div>
+                <div class="text-xs text-slate-500 mt-1">Scale nasional</div>
+                <div class="text-sm mt-2">Pendapatan tahunan Rp 550–600 jt (Y2), menuju Rp 1.5–1.8 M (Y3).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Milestone (Revised – aligned with Financials) -->
+    <section class="slide" id="slide-9">
+      <div class="min-h-screen flex items-center bg-white">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <h2 class="text-3xl md:text-4xl font-bold text-emerald-800 animate-slide-up">Milestone</h2>
+          <p class="mt-2 text-slate-600 animate-fade-in delay-200">Roadmap yang terukur dan konsisten dengan proyeksi keuangan.</p>
+
+          <ol class="mt-8 relative border-s border-emerald-200 pl-6 space-y-10">
+            <!-- H1 2025 -->
+            <li class="card-animate">
+              <span class="absolute -left-1.5 mt-1 h-3 w-3 rounded-full bg-emerald-600 ring-4 ring-emerald-200"></span>
+              <h3 class="font-semibold text-emerald-900 ml-5">H1 2025 — Validasi & Fondasi</h3>
+              <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 mt-2">
+                <ul class="list-disc pl-5 space-y-2">
+                  <li>Rilis: BukuBayar (MVP), kalkulator RAB, template akuntansi.</li>
+                  <li>Pilot implementasi: Inventory & Absensi (2–3 klien).</li>
+                  <li>Playbook SOP & onboarding UMKM.</li>
+                </ul>
+                <ul class="list-disc pl-5 space-y-2">
+                  <li><span class="font-medium">Target</span>: 120–240 unit produk digital/kuartal.</li>
+                  <li>1–2 proyek konsultasi/kuartal, 5–12 klien support kumulatif.</li>
+                  <li>NPS ≥ 60; dasar komunitas & konten harian.</li>
+                </ul>
+              </div>
+            </li>
+
+            <!-- H2 2025 -->
+            <li class="card-animate">
+              <span class="absolute -left-1.5 mt-1 h-3 w-3 rounded-full bg-emerald-600 ring-4 ring-emerald-200"></span>
+              <h3 class="font-semibold text-emerald-900 ml-5">H2 2025 — Menuju BEP & Scale Ringan</h3>
+              <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 mt-2">
+                <ul class="list-disc pl-5 space-y-2">
+                  <li>Upgrade BukuBayar (MVP → v1), bundling template premium.</li>
+                  <li>Program support langganan & mini-course onboarding.</li>
+                  <li>Mulai kanal reseller/afiliasi komunitas.</li>
+                </ul>
+                <ul class="list-disc pl-5 space-y-2">
+                  <li><span class="font-medium">Target</span>: 360–500 unit produk digital/kuartal.</li>
+                  <li>2–3 proyek konsultasi/kuartal; 1 custom dev/kuartal.</li>
+                  <li><span class="font-medium">BEP tercapai</span> (Q3–Q4); 20–30 klien support aktif.</li>
+                </ul>
+              </div>
+            </li>
+
+            <!-- 2026 -->
+            <li class="card-animate">
+              <span class="absolute -left-1.5 mt-1 h-3 w-3 rounded-full bg-emerald-600 ring-4 ring-emerald-200"></span>
+              <h3 class="font-semibold text-emerald-900 ml-5">2026 — Scale Produk & B2B</h3>
+              <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 mt-2">
+                <ul class="list-disc pl-5 space-y-2">
+                  <li>Marketplace tools (template + modul add-on).</li>
+                  <li>Paket enterprise (audit + implementasi SOP end-to-end).</li>
+                  <li>Kemitraan nasional (asosiasi/komunitas besar).</li>
+                </ul>
+                <ul class="list-disc pl-5 space-y-2">
+                  <li><span class="font-medium">Target pendapatan Y2</span>: Rp 550–600 jt.</li>
+                  <li>3–4 ribu unit produk digital/tahun; 25–35 proyek konsultasi.</li>
+                  <li>60–100 klien support aktif; CSAT ≥ 4.6/5.</li>
+                </ul>
+              </div>
+            </li>
+
+            <!-- 2027 -->
+            <li class="card-animate">
+              <span class="absolute -left-1.5 mt-1 h-3 w-3 rounded-full bg-emerald-600 ring-4 ring-emerald-200"></span>
+              <h3 class="font-semibold text-emerald-900 ml-5">2027 — Konsolidasi & Enterprise</h3>
+              <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 mt-2">
+                <ul class="list-disc pl-5 space-y-2">
+                  <li>Platform modular (finance, inventory, HR) & integrasi pembayaran.</li>
+                  <li>Program sertifikasi konsultan & channel partner.</li>
+                  <li>Pilot lintas wilayah/regional (awal).</li>
+                </ul>
+                <ul class="list-disc pl-5 space-y-2">
+                  <li><span class="font-medium">Target pendapatan Y3</span>: Rp 1.5–1.8 M.</li>
+                  <li>12–15 ribu unit produk digital/tahun; 60–100 akun enterprise/B2B.</li>
+                  <li>Net Revenue Retention ≥ 120%; EBIT margin ≥ 20%.</li>
+                </ul>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Cover Closing -->
+    <section class="slide" id="slide-10">
+      <div class="min-h-screen flex items-center bg-emerald-950 text-emerald-50">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+          <div class="grid md:grid-cols-2 gap-10 items-center">
+            <div class="animate-slide-left">
+              <img src="https://i.postimg.cc/q7YhPbqs/logo-baru.png" alt="Tata UMKM Logo" class="w-28" />
+              <h2 class="mt-6 text-3xl md:text-4xl font-extrabold">Together, We Scale Small Business</h2>
+              <p class="mt-3 text-emerald-200">Bersama Tata UMKM, mari bangun bisnis Indonesia yang lebih tertata, digital, dan naik kelas.</p>
+              <div class="mt-6 flex flex-wrap gap-3 text-sm">
+                <a href="mailto:tataumkm.id@gmail.com" class="px-4 py-2 rounded-xl border border-emerald-500 hover:bg-emerald-800 transition">Email</a>
+                <a href="https://wa.me/6285117517554" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 transition">WhatsApp</a>
+              </div>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-8 border border-emerald-800 animate-slide-right">
+              <h3 class="font-semibold">Kontak</h3>
+              <ul class="mt-3 text-emerald-100 text-sm space-y-2">
+                <li>Email    : <a href="mailto:tataumkm.id@gmail.com" class="underline decoration-emerald-400">tataumkm.id@gmail.com</a></li>
+                <li>WhatsApp : <a href="https://wa.me/6285117517554" target="_blank" class="underline decoration-emerald-400">085117517554</a></li>
+              </ul>
+            </div>
+          </div>
+          <p class="mt-10 text-xs text-emerald-400">© 2025 Tata UMKM — Pitch Deck untuk Diplomat Success Challenge Season 16</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Financial Resume Modal -->
+  <div id="financial-modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 class="text-2xl font-bold text-emerald-800 mb-6">Resume Financial Statement</h2>
+      
+      <div class="space-y-6">
+        <div class="bg-emerald-50 rounded-xl p-5 border border-emerald-100">
+          <h3 class="font-semibold text-emerald-800 mb-3">Ringkasan Pendapatan Tahun 1</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <p class="text-sm text-slate-600">Total Revenue</p>
+              <p class="text-xl font-bold text-emerald-700">Rp 217.65 jt</p>
+            </div>
+            <div>
+              <p class="text-sm text-slate-600">Net Income</p>
+              <p class="text-xl font-bold text-emerald-700">Rp 53.85 jt</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-emerald-50 rounded-xl p-5 border border-emerald-100">
+          <h3 class="font-semibold text-emerald-800 mb-3">Proyeksi Pertumbuhan</h3>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-sm">
+                <span>Tahun 2</span>
+                <span class="font-medium">Rp 550-600 jt</span>
+              </div>
+              <div class="text-xs text-slate-500">2.5x pertumbuhan dari Tahun 1</div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm">
+                <span>Tahun 3</span>
+                <span class="font-medium">Rp 1.5-1.8 M</span>
+              </div>
+              <div class="text-xs text-slate-500">3x pertumbuhan dari Tahun 2</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-emerald-50 rounded-xl p-5 border border-emerald-100">
+          <h3 class="font-semibold text-emerald-800 mb-3">Break Even Point</h3>
+          <p class="text-sm text-slate-700">BEP akan tercapai pada Q3-Q4 Tahun 1 dengan target:</p>
+          <ul class="mt-2 text-sm text-slate-700 list-disc pl-5 space-y-1">
+            <li>8 proyek konsultasi</li>
+            <li>3 proyek custom development</li>
+            <li>30+ klien support aktif</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const sections = [...document.querySelectorAll('main section')];
-    const dots = Object.fromEntries([...document.querySelectorAll('.nav-dot')].map(d=>[d.dataset.dot,d]));
-    const activate = (id)=>{
-      Object.values(dots).forEach(el=>{
-        el.classList.remove('bg-emerald-600','ring-4','ring-emerald-300','scale-110');
-        el.classList.add('bg-emerald-300','ring-2','ring-emerald-100');
-      });
-      const el = dots[id];
-      if(el){
-        el.classList.remove('bg-emerald-300','ring-2','ring-emerald-100');
-        el.classList.add('bg-emerald-600','ring-4','ring-emerald-300','scale-110');
+    document.addEventListener('DOMContentLoaded', function() {
+      const slides = document.querySelectorAll('.slide');
+      const dots = document.querySelectorAll('.nav-dot');
+      const progressBar = document.getElementById('progress-bar');
+      const slideIndicator = document.getElementById('slide-indicator');
+      const floatingLogo = document.getElementById('floating-logo');
+      const resumeBtn = document.getElementById('resume-btn');
+      const scrollIndicator = document.getElementById('scroll-indicator');;
+      const modal = document.getElementById('financial-modal');
+      const closeModal = document.querySelector('.close');
+      const totalSlides = slides.length;
+      
+      let currentSlide = 0;
+      let isTransitioning = false;
+      
+      // Function to update slide indicator and progress bar
+      function updateSlideIndicator() {
+        const progress = ((currentSlide + 1) / totalSlides) * 100;
+        progressBar.style.width = `${progress}%`;
+        slideIndicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
       }
-    };
-    const io = new IntersectionObserver((entries)=>{
-      entries.forEach(e=>{ if(e.isIntersecting){ activate(e.target.id); } });
-    }, { root: document.querySelector('main'), threshold: 0.6 });
-    sections.forEach(s=>io.observe(s));
-    // Initialize first
-    activate('s1');
+      
+      // Function to show/hide floating logo
+      function updateFloatingLogo() {
+        if (currentSlide === 0 || currentSlide === 10) {
+          floatingLogo.classList.remove('visible');
+        } else {
+          floatingLogo.classList.add('visible');
+        }
+      }
+      
+      // Function to show/hide resume button
+      function updateResumeButton() {
+        if (currentSlide === 7) { // Financial Statement slide
+          resumeBtn.classList.add('visible');
+        } else {
+          resumeBtn.classList.remove('visible');
+        }
+      }
+      
+      // Function to show/hide scroll indicator
+      function updateScrollIndicator() {
+        const currentSlideElement = slides[currentSlide];
+        const isScrollable = currentSlideElement.scrollHeight > currentSlideElement.clientHeight;
+        
+        if (isScrollable) {
+          scrollIndicator.classList.add('visible');
+        } else {
+          scrollIndicator.classList.remove('visible');
+        }
+      }
+      
+      // Function to update navigation dots
+      function updateDots() {
+        dots.forEach((dot, index) => {
+          if (index === currentSlide) {
+            dot.classList.add('active');
+          } else {
+            dot.classList.remove('active');
+          }
+        });
+      }
+      
+      // Function to animate elements in the current slide
+      function animateSlideElements(slideIndex) {
+        const currentSlideElement = slides[slideIndex];
+        
+        // Reset all animation classes
+        const animatedElements = currentSlideElement.querySelectorAll('.animate-fade-in, .animate-slide-up, .animate-slide-left, .animate-slide-right');
+        animatedElements.forEach(el => {
+          el.style.animation = 'none';
+          // Trigger reflow
+          void el.offsetWidth;
+          // Restore animation
+          el.style.animation = '';
+        });
+        
+        // Animate cards with staggered delay
+        const cards = currentSlideElement.querySelectorAll('.card-animate');
+        cards.forEach((card, index) => {
+          card.classList.remove('visible');
+          setTimeout(() => {
+            card.classList.add('visible');
+          }, index * 100);
+        });
+      }
+      
+      // Function to go to a specific slide
+      function goToSlide(slideIndex) {
+        if (isTransitioning || slideIndex === currentSlide) return;
+        
+        isTransitioning = true;
+        
+        // Remove active class from current slide
+        slides[currentSlide].classList.remove('active');
+        slides[currentSlide].classList.add('prev');
+        
+        // Add active class to new slide
+        slides[slideIndex].classList.add('active');
+        slides[slideIndex].classList.remove('prev');
+        
+        // Update current slide index
+        currentSlide = slideIndex;
+        
+        // Update UI elements
+        updateSlideIndicator();
+        updateFloatingLogo();
+        updateResumeButton();
+        updateScrollIndicator();
+        updateDots();
+        
+        // Animate elements in the new slide
+        setTimeout(() => {
+          animateSlideElements(currentSlide);
+          isTransitioning = false;
+        }, 100);
+      }
+      
+      // Function to go to next slide
+      function nextSlide() {
+        if (currentSlide < totalSlides - 1) {
+          goToSlide(currentSlide + 1);
+        }
+      }
+      
+      // Function to go to previous slide
+      function prevSlide() {
+        if (currentSlide > 0) {
+          goToSlide(currentSlide - 1);
+        }
+      }
+      
+      // Function to scroll within current slide
+      function scrollSlide(direction) {
+        const currentSlideElement = slides[currentSlide];
+        const scrollAmount = 300; // Adjust as needed
+        
+        if (direction === 'down') {
+          currentSlideElement.scrollTop += scrollAmount;
+        } else if (direction === 'up') {
+          currentSlideElement.scrollTop -= scrollAmount;
+        }
+        
+        // Update scroll indicator visibility
+        updateScrollIndicator();
+      }
+      
+      // Function to open financial modal
+      function openFinancialModal() {
+        if (currentSlide === 7) { // Only on Financial Statement slide
+          modal.style.display = 'block';
+        }
+      }
+      
+      // Function to close financial modal
+      function closeFinancialModal() {
+        modal.style.display = 'none';
+      }
+      
+      // Event listeners for keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextSlide();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevSlide();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          scrollSlide('down');
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          scrollSlide('up');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          openFinancialModal();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeFinancialModal();
+        }
+      });
+      
+      // Event listeners for navigation dots
+      dots.forEach((dot, index) => {
+        dot.addEventListener('click', (e) => {
+          e.preventDefault();
+          goToSlide(index);
+        });
+      });
+      
+      // Event listeners for scroll indicator
+      scrollIndicator.addEventListener('click', () => {
+        scrollSlide('down');
+      });
+      
+      // Event listeners for modal
+      resumeBtn.addEventListener('click', () => {
+        openFinancialModal();
+      });
+      
+      closeModal.addEventListener('click', () => {
+        closeFinancialModal();
+      });
+      
+      window.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeFinancialModal();
+        }
+      });
+      
+      // Event listeners for touch/swipe support
+      let touchStartX = 0;
+      let touchEndX = 0;
+      
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      });
+      
+      document.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+      });
+      
+      function handleSwipe() {
+        if (touchEndX < touchStartX - 50) {
+          // Swipe left, go to next slide
+          nextSlide();
+        }
+        if (touchEndX > touchStartX + 50) {
+          // Swipe right, go to previous slide
+          prevSlide();
+        }
+      }
+      
+      // Initialize the first slide
+      updateSlideIndicator();
+      updateFloatingLogo();
+      updateResumeButton();
+      updateScrollIndicator();
+      updateDots();
+      animateSlideElements(0);
+    });
   </script>
 </body>
 </html>
